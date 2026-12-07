@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes" />
+  <title>Chơi Cờ Caro 25x25</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/game.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="game-body">
+  <!-- Thanh điều khiển gọn ghim cố định phía trên -->
+  <header id="top-panel" class="game-topbar">
+    <div class="topbar-inner">
+      <!-- Hàng 1: Nút Quay về + Thanh tỉ số + Trạng thái lượt -->
+      <div class="topbar-row main-row">
+        <button type="button" id="btn-back-home" class="btn btn-secondary btn-back" title="Quay về trang chủ">
+          ← Quay về
+        </button>
+
+        <div class="scoreboard">
+          <div class="player-tag tag-x">
+            <span class="p-symbol">X</span>
+            <span id="name-x" class="p-name">Người chơi X</span>
+            <span id="score-x" class="p-score">0</span>
+          </div>
+
+          <span class="score-divider">-</span>
+
+          <div class="player-tag tag-o">
+            <span id="score-o" class="p-score">0</span>
+            <span id="name-o" class="p-name">Người chơi O</span>
+            <span class="p-symbol">O</span>
+          </div>
+
+          <button type="button" id="btn-reset-score" class="btn-reset-score" title="Đặt lại tỉ số về 0 - 0">
+            Reset
+          </button>
+        </div>
+
+        <div id="turn-indicator" class="turn-pill turn-x">
+          Lượt: <strong id="turn-name">Người chơi X</strong> (X)
+        </div>
+      </div>
+
+      <!-- Thanh thông tin giải đấu (chỉ hiện khi chơi chế độ Tạo giải đấu) -->
+      <div id="tournament-bar" class="tournament-bar hidden">
+        <span id="tour-match-info">🏆 Trận 1/3</span>
+        <button type="button" id="btn-tour-standings" class="btn-standings">Bảng xếp hạng</button>
+      </div>
+
+      <!-- Hàng 2: Nút Đi lại, Ván mới, Tùy chọn chạm & Thu phóng -->
+      <div class="topbar-row action-row">
+        <div class="action-group">
+          <button type="button" id="btn-undo" class="btn btn-secondary" disabled>↩ Đi lại</button>
+          <button type="button" id="btn-new-game" class="btn btn-primary">Ván mới</button>
+        </div>
+
+        <div class="action-group">
+          <label class="toggle-chip" title="Chạm lần 1 xem trước, chạm lần 2 xác nhận đánh (tránh bấm nhầm trên điện thoại)">
+            <input type="checkbox" id="two-tap-toggle" />
+            <span>2 chạm</span>
+          </label>
+          <label class="toggle-chip" title="Bật/tắt âm thanh">
+            <input type="checkbox" id="sound-toggle" checked />
+            <span>Âm thanh</span>
+          </label>
+          <button type="button" id="btn-zoom-out" class="btn btn-icon" title="Thu nhỏ">−</button>
+          <button type="button" id="btn-center" class="btn btn-secondary btn-sm" title="Về giữa bàn cờ">Giữa</button>
+          <button type="button" id="btn-zoom-in" class="btn btn-icon" title="Phóng to">+</button>
+        </div>
+      </div>
+
+      <!-- Banner kết quả ván đấu -->
+      <div id="result-banner" class="result-banner hidden">
+        <span id="result-text">Chiến thắng!</span>
+        <div class="result-actions">
+          <button type="button" id="btn-next-action" class="btn btn-teal">Chơi ván mới</button>
+          <button type="button" id="btn-close-banner" class="btn btn-secondary">Xem bàn cờ</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bàn cờ 25x25 dùng thanh cuộn ngoài toàn trang -->
+  <main id="board-viewport" class="board-viewport">
+    <div id="board" class="board" role="grid" aria-label="Bàn cờ Caro 25x25"></div>
+  </main>
+
+  <!-- Modal Bảng xếp hạng giải đấu -->
+  <div id="standings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="standings-title">Bảng xếp hạng giải đấu</h3>
+        <button type="button" id="btn-close-standings" class="modal-close">×</button>
+      </div>
+      <div class="modal-body" id="standings-content"></div>
+      <div class="modal-footer">
+        <button type="button" id="btn-ok-standings" class="btn btn-teal">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/gameLogic.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

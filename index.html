@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cờ Caro 25x25 - Trang Chủ</title>
+  <link rel="stylesheet" href="css/common.css" />
+  <link rel="stylesheet" href="css/home.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+</head>
+<body class="home-body">
+  <div class="home-wrapper">
+    <!-- Phần đầu trang -->
+    <header class="home-header">
+      <div class="brand-box">
+        <div class="brand-logo" aria-hidden="true">
+          <span></span><span></span><span class="dot-teal"></span><span></span>
+          <span></span><span class="dot-dark"></span><span class="dot-teal"></span><span></span>
+          <span class="dot-teal"></span><span class="dot-dark"></span><span class="dot-dark"></span><span></span>
+          <span></span><span></span><span></span><span class="dot-teal"></span>
+        </div>
+        <div class="brand-text">
+          <h1>Cờ caro 25×25</h1>
+          <p>Người đầu tiên nối được năm quân cờ sẽ thắng</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bố cục 2 cột: Menu chế độ chơi & Tiến trình trò chơi -->
+    <main class="home-grid">
+      <!-- Cột trái: Các kiểu chơi -->
+      <section class="home-card menu-card">
+        <button type="button" class="mode-btn" data-mode="pvp">
+          <span class="mode-left">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+            </svg>
+            <span class="mode-label">Chơi với một người bạn</span>
+          </span>
+          <span class="mode-gear" title="Thiết lập tên & tùy chọn">⚙</span>
+        </button>
+
+        <button type="button" class="mode-btn" data-mode="pve">
+          <span class="mode-left">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5Z"/>
+            </svg>
+            <span class="mode-label">Chơi với robot</span>
+          </span>
+          <span class="mode-gear" title="Chọn độ khó 1-10 & nhập tên">⚙</span>
+        </button>
+
+        <button type="button" class="mode-btn" data-mode="tournament">
+          <span class="mode-left">
+            <svg class="mode-icon" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
+            </svg>
+            <span class="mode-label">Tạo giải đấu</span>
+          </span>
+          <span class="mode-gear" title="Tạo danh sách người chơi giải đấu">⚙</span>
+        </button>
+
+        <!-- Nút tiếp tục giải đấu nếu đang có giải đấu dở dang -->
+        <button type="button" id="btn-resume-tournament" class="resume-tournament-btn hidden">
+          🏆 Tiếp tục giải đấu đang diễn ra
+        </button>
+      </section>
+
+      <!-- Cột phải: Tiến trình trò chơi (10 cấp độ) -->
+      <section class="home-card progress-card">
+        <div class="progress-header">
+          <h2>Tiến trình trò chơi</h2>
+          <button type="button" id="btn-reset-stats" class="link-reset" title="Đặt lại thống kê tiến trình">Đặt lại</button>
+        </div>
+
+        <div class="level-bar-wrapper">
+          <div id="level-fill" class="level-fill" style="width: 15%;"></div>
+          <span id="level-text" class="level-text">Cấp độ (1/10)</span>
+          <span id="level-badge" class="level-badge">1</span>
+        </div>
+
+        <div class="stats-row">
+          <span class="stat-win" id="stat-win" title="Số trận thắng máy">0</span>
+          <span class="stat-sep">/</span>
+          <span class="stat-loss" id="stat-loss" title="Số trận thua máy">0</span>
+          <span class="stat-sep">/</span>
+          <span class="stat-draw" id="stat-draw" title="Số trận hòa máy">0</span>
+          <span class="stat-help" title="Chỉ tính các trận Chơi với robot: Thắng / Thua / Hòa (Thắng 3 trận tăng 1 cấp, tối đa cấp 10)">?</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal nhập tên người chơi cho từng chế độ -->
+  <div id="setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Thiết lập trận đấu</h3>
+        <button type="button" id="btn-close-modal" class="modal-close" aria-label="Đóng">×</button>
+      </div>
+
+      <form id="setup-form" class="modal-body">
+        <!-- Form Chơi với 1 người bạn -->
+        <div id="form-pvp" class="mode-fields hidden">
+          <div class="field-group">
+            <label for="pvp-player-x">Tên người chơi quân <strong class="txt-x">X</strong> (đi trước):</label>
+            <input type="text" id="pvp-player-x" maxlength="20" placeholder="Ví dụ: Tín" required />
+          </div>
+          <div class="field-group">
+            <label for="pvp-player-o">Tên người chơi quân <strong class="txt-o">O</strong>:</label>
+            <input type="text" id="pvp-player-o" maxlength="20" placeholder="Ví dụ: Nhi" required />
+          </div>
+        </div>
+
+        <!-- Form Chơi với Robot (10 cấp độ khó) -->
+        <div id="form-pve" class="mode-fields hidden">
+          <div class="field-group">
+            <label for="pve-player-name">Tên của bạn (quân <strong class="txt-x">X</strong>):</label>
+            <input type="text" id="pve-player-name" maxlength="20" placeholder="Ví dụ: Tín" required />
+          </div>
+          <div class="field-group">
+            <label for="pve-difficulty">Độ khó Robot 1 – 10 (quân <strong class="txt-o">O</strong>):</label>
+            <select id="pve-difficulty">
+              <option value="1">Độ khó 1 - Tập sự</option>
+              <option value="2">Độ khó 2 - Nhập môn</option>
+              <option value="3">Độ khó 3 - Sơ cấp</option>
+              <option value="4">Độ khó 4 - Trung cấp I</option>
+              <option value="5">Độ khó 5 - Trung cấp II</option>
+              <option value="6">Độ khó 6 - Khá</option>
+              <option value="7">Độ khó 7 - Nâng cao</option>
+              <option value="8">Độ khó 8 - Cao thủ</option>
+              <option value="9">Độ khó 9 - Kiện tướng</option>
+              <option value="10">Độ khó 10 - Đại kiện tướng</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Form Tạo giải đấu -->
+        <div id="form-tournament" class="mode-fields hidden">
+          <div class="field-group">
+            <label for="tour-name">Tên giải đấu:</label>
+            <input type="text" id="tour-name" maxlength="30" value="Giải Caro 25×25" required />
+          </div>
+
+          <div class="field-group">
+            <label for="tour-format">Thể thức thi đấu:</label>
+            <select id="tour-format">
+              <option value="round_robin" selected>Vòng tròn tính điểm (mọi người đều gặp nhau)</option>
+              <option value="knockout">Loại trực tiếp (thua bị loại)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="players-label-row">
+              <label>Danh sách người chơi (3 – 8 người):</label>
+              <button type="button" id="btn-add-player" class="btn-small">+ Thêm người</button>
+            </div>
+            <div id="tour-players-list" class="tour-players-list"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-modal" class="btn btn-secondary">Hủy</button>
+          <button type="submit" class="btn btn-teal">Bắt đầu chơi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

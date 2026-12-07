@@ -1,0 +1,343 @@
+.home-body {
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px 40px;
+}
+
+.home-wrapper {
+  width: 100%;
+  max-width: 960px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Header với logo lưới bàn cờ */
+.home-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.brand-box {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-logo {
+  width: 64px;
+  height: 64px;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  padding: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 4px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.brand-logo span {
+  border-radius: 50%;
+  background: #f1f5f9;
+}
+
+.brand-logo span.dot-teal {
+  background: var(--teal-primary);
+}
+
+.brand-logo span.dot-dark {
+  background: #1e293b;
+}
+
+.brand-text h1 {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #2c3e50;
+  letter-spacing: -0.02em;
+}
+
+.brand-text p {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Lưới 2 cột giống ảnh mẫu */
+.home-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.home-card {
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04);
+}
+
+.menu-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Các nút chọn chế độ dạng viên thuốc (Pill button) */
+.mode-btn {
+  width: 100%;
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 999px;
+  padding: 15px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+.mode-btn:hover {
+  border-color: var(--teal-primary);
+  box-shadow: 0 4px 12px rgba(20, 184, 166, 0.12);
+}
+
+.mode-btn:active {
+  transform: scale(0.99);
+}
+
+.mode-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 auto;
+}
+
+.mode-icon {
+  width: 24px;
+  height: 24px;
+  color: #334155;
+  flex-shrink: 0;
+}
+
+.mode-label {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.mode-gear {
+  font-size: 1.25rem;
+  color: #94a3b8;
+  transition: color 0.15s;
+}
+
+.mode-btn:hover .mode-gear {
+  color: #475569;
+}
+
+.resume-tournament-btn {
+  margin-top: 4px;
+  width: 100%;
+  padding: 13px 18px;
+  border-radius: 999px;
+  border: none;
+  background: var(--teal-primary);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.resume-tournament-btn:hover {
+  background: var(--teal-hover);
+}
+
+/* Thẻ Tiến trình trò chơi bên phải */
+.progress-card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.progress-header h2 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2c3e50;
+}
+
+.link-reset {
+  background: none;
+  border: none;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.level-bar-wrapper {
+  position: relative;
+  height: 36px;
+  background: #f1f5f9;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  padding: 0 42px 0 14px;
+  overflow: hidden;
+}
+
+.level-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(20, 184, 166, 0.22);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.level-text {
+  position: relative;
+  z-index: 1;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--teal-primary);
+}
+
+.level-badge {
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--teal-primary);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stats-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.stat-win {
+  color: #16a34a;
+}
+
+.stat-loss {
+  color: #ef4444;
+}
+
+.stat-draw {
+  color: #334155;
+}
+
+.stat-sep {
+  color: #94a3b8;
+}
+
+.stat-help {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #475569;
+  color: #ffffff;
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: help;
+  margin-left: 2px;
+}
+
+/* Form nhập tên trong Modal */
+.mode-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-group label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.field-group input,
+.field-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 10px;
+  font-size: 16px; /* Tránh tự động phóng to trên iOS */
+  outline: none;
+}
+
+.field-group input:focus,
+.field-group select:focus {
+  border-color: var(--teal-primary);
+}
+
+.players-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-small {
+  padding: 5px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--teal-primary);
+  background: #f0fdfa;
+  color: var(--teal-hover);
+  cursor: pointer;
+}
+
+.tour-players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tour-player-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.btn-remove-player {
+  width: 34px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: #ef4444;
+  font-size: 1.1rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
