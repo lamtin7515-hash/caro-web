@@ -1,10 +1,9 @@
-/* Thanh điều khiển ghim cố định ở mép trên */
+/* Thanh điều khiển ghim cố định ở mép trên, trải rộng 100% màn hình */
 .game-topbar {
   position: sticky;
   top: 0;
   left: 0;
   width: 100%;
-  max-width: 100vw;
   z-index: 30;
   background: #ffffff;
   border-bottom: 1px solid var(--border-color);
@@ -14,6 +13,7 @@
 
 .topbar-inner {
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -24,21 +24,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .btn-back {
   padding: 6px 12px;
   font-size: 0.85rem;
+  white-space: nowrap;
 }
 
 /* Thanh tỉ số */
 .scoreboard {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
 
 .player-tag {
@@ -93,6 +94,7 @@
   background: #f8fafc;
   color: var(--text-muted);
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .btn-reset-score:hover {
@@ -105,6 +107,7 @@
   border-radius: 999px;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .turn-x {
@@ -146,7 +149,8 @@
 .action-group {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  flex-wrap: wrap;
 }
 
 .toggle-chip {
@@ -154,12 +158,13 @@
   align-items: center;
   gap: 4px;
   font-size: 0.8rem;
-  padding: 5px 9px;
+  padding: 5px 8px;
   border-radius: 8px;
   background: #f8fafc;
   border: 1px solid var(--border-color);
   cursor: pointer;
   user-select: none;
+  white-space: nowrap;
 }
 
 .btn-sm {
@@ -193,20 +198,21 @@
   gap: 8px;
 }
 
-/* Bàn cờ 25x25 mở rộng tự do theo thanh cuộn ngoài */
+/* Bàn cờ 25x25: cuộn ngang mượt trong khung, cuộn dọc theo toàn trang */
 .board-viewport {
-  width: max-content;
-  min-width: 100%;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   padding: 14px 16px 28px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-start;
+  display: block;
 }
 
 .board {
   display: grid;
   grid-template-columns: repeat(25, var(--cell-size));
   grid-template-rows: repeat(25, var(--cell-size));
+  width: max-content;
+  margin: 0 auto;
   border-top: 1px solid var(--grid-line);
   border-left: 1px solid var(--grid-line);
   background: var(--cell-bg);

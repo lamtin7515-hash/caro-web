@@ -5,6 +5,7 @@ window.CaroApp.UI = (function () {
   const GameLogic = window.CaroApp.GameLogic;
 
   const topPanelEl = document.getElementById("top-panel");
+  const viewportEl = document.getElementById("board-viewport");
   const boardEl = document.getElementById("board");
   const turnIndicatorEl = document.getElementById("turn-indicator");
   const scoreXEl = document.getElementById("score-x");
@@ -60,15 +61,20 @@ window.CaroApp.UI = (function () {
   }
 
   function centerBoard() {
+    if (viewportEl) {
+      const targetLeft = (boardEl.offsetWidth - viewportEl.clientWidth) / 2;
+      viewportEl.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: "smooth"
+      });
+    }
+
     const boardRect = boardEl.getBoundingClientRect();
     const topPanelHeight = topPanelEl ? topPanelEl.offsetHeight : 0;
-
-    const boardCenterX = window.scrollX + boardRect.left + boardRect.width / 2;
     const boardCenterY = window.scrollY + boardRect.top + boardRect.height / 2;
     const availableHeight = window.innerHeight - topPanelHeight;
 
     window.scrollTo({
-      left: Math.max(0, boardCenterX - window.innerWidth / 2),
       top: Math.max(0, boardCenterY - (topPanelHeight + availableHeight / 2)),
       behavior: "smooth"
     });
@@ -79,22 +85,24 @@ window.CaroApp.UI = (function () {
     if (!cell) return;
 
     const cellRect = cell.getBoundingClientRect();
+    const boardRect = boardEl.getBoundingClientRect();
     const topPanelHeight = topPanelEl ? topPanelEl.offsetHeight : 0;
     const padding = 40;
 
-    const outOfView =
-      cellRect.left < padding ||
-      cellRect.right > window.innerWidth - padding ||
-      cellRect.top < topPanelHeight + padding ||
-      cellRect.bottom > window.innerHeight - padding;
+    if (viewportEl && (cellRect.left < padding || cellRect.right > window.innerWidth - padding)) {
+      const cellCenterRelX = (cellRect.left - boardRect.left) + cellRect.width / 2;
+      const targetLeft = (boardEl.offsetLeft + cellCenterRelX) - viewportEl.clientWidth / 2;
+      viewportEl.scrollTo({
+        left: Math.max(0, targetLeft),
+        behavior: "smooth"
+      });
+    }
 
-    if (outOfView) {
-      const cellCenterX = window.scrollX + cellRect.left + cellRect.width / 2;
+    if (cellRect.top < topPanelHeight + padding || cellRect.bottom > window.innerHeight - padding) {
       const cellCenterY = window.scrollY + cellRect.top + cellRect.height / 2;
       const availableHeight = window.innerHeight - topPanelHeight;
 
       window.scrollTo({
-        left: Math.max(0, cellCenterX - window.innerWidth / 2),
         top: Math.max(0, cellCenterY - (topPanelHeight + availableHeight / 2)),
         behavior: "smooth"
       });
