@@ -52,6 +52,7 @@ window.CaroApp.UI = (function () {
   }
 
   function applyCellSize() {
+    document.documentElement.style.setProperty("--board-size", Config.BOARD_SIZE);
     document.documentElement.style.setProperty("--cell-size", `${cellSize}px`);
   }
 

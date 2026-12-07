@@ -1,7 +1,7 @@
 window.CaroApp = window.CaroApp || {};
 
 window.CaroApp.Config = {
-  BOARD_SIZE: 25,
+  BOARD_SIZE: 20,
   WIN_LENGTH: 5,
   PLAYER_X: "X",
   PLAYER_O: "O",

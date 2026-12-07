@@ -198,7 +198,7 @@
       });
       window.location.href = "game.html";
     } else if (selectedMode === "tournament") {
-      const tourName = document.getElementById("tour-name").value.trim() || "Giải Caro 25×25";
+      const tourName = document.getElementById("tour-name").value.trim() || "Giải Caro 20×20";
       const format = document.getElementById("tour-format").value;
       const inputs = Array.from(tourPlayersList.querySelectorAll("input"));
       const names = inputs.map((inp, idx) => inp.value.trim() || `Người chơi ${idx + 1}`);
