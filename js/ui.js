@@ -53,6 +53,10 @@ window.CaroApp.UI = (function () {
 
   function applyCellSize() {
     document.documentElement.style.setProperty("--board-size", Config.BOARD_SIZE);
+    // Đặt số cột/hàng trực tiếp bằng JS để không phụ thuộc CSS cũ bị cache
+    const tpl = `repeat(${Config.BOARD_SIZE}, var(--cell-size))`;
+    boardEl.style.gridTemplateColumns = tpl;
+    boardEl.style.gridTemplateRows = tpl;
     document.documentElement.style.setProperty("--cell-size", `${cellSize}px`);
   }
 
