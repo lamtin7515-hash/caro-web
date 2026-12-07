@@ -35,9 +35,13 @@ window.CaroApp.Storage = (function () {
         playerX: "Tín",
         playerO: "Robot (Cấp 1)",
         difficulty: 1,
+        aiPlayer: "O",
+        randomSide: false,
         scores: { X: 0, O: 0 }
       });
       session.difficulty = normalizeDifficulty(session.difficulty);
+      session.aiPlayer = session.aiPlayer === "X" ? "X" : "O";
+      session.randomSide = Boolean(session.randomSide);
       return session;
     },
     saveSession(session) {

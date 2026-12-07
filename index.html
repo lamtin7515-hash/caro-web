@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cờ Caro 20x20 - Trang Chủ</title>
-  <link rel="stylesheet" href="css/common.css?v=3" />
-  <link rel="stylesheet" href="css/home.css?v=3" />
-  <link rel="stylesheet" href="css/responsive.css?v=3" />
+  <link rel="stylesheet" href="css/common.css?v=4" />
+  <link rel="stylesheet" href="css/home.css?v=4" />
+  <link rel="stylesheet" href="css/responsive.css?v=4" />
 </head>
 <body class="home-body">
   <div class="home-wrapper">
@@ -103,23 +103,30 @@
         <!-- Form Chơi với 1 người bạn -->
         <div id="form-pvp" class="mode-fields hidden">
           <div class="field-group">
-            <label for="pvp-player-x">Tên người chơi quân <strong class="txt-x">X</strong> (đi trước):</label>
+            <label for="pvp-player-x">Tên người chơi A:</label>
             <input type="text" id="pvp-player-x" maxlength="20" placeholder="Ví dụ: Tín" required />
           </div>
           <div class="field-group">
-            <label for="pvp-player-o">Tên người chơi quân <strong class="txt-o">O</strong>:</label>
+            <label for="pvp-player-o">Tên người chơi B:</label>
             <input type="text" id="pvp-player-o" maxlength="20" placeholder="Ví dụ: Nhi" required />
+          </div>
+          <div class="field-group">
+            <label for="pvp-side">Chọn quân cờ (quân <strong class="txt-x">X</strong> đi trước):</label>
+            <select id="pvp-side">
+              <option value="random" selected>Ngẫu nhiên mỗi ván</option>
+              <option value="fixed">Cố định: A cầm X, B cầm O</option>
+            </select>
           </div>
         </div>
 
         <!-- Form Chơi với Robot (10 cấp độ khó) -->
         <div id="form-pve" class="mode-fields hidden">
           <div class="field-group">
-            <label for="pve-player-name">Tên của bạn (quân <strong class="txt-x">X</strong>):</label>
+            <label for="pve-player-name">Tên của bạn:</label>
             <input type="text" id="pve-player-name" maxlength="20" placeholder="Ví dụ: Tín" required />
           </div>
           <div class="field-group">
-            <label for="pve-difficulty">Độ khó Robot 1 – 10 (quân <strong class="txt-o">O</strong>):</label>
+            <label for="pve-difficulty">Độ khó Robot 1 – 10:</label>
             <select id="pve-difficulty">
               <option value="1">Độ khó 1 - Tập sự</option>
               <option value="2">Độ khó 2 - Nhập môn</option>
@@ -131,6 +138,14 @@
               <option value="8">Độ khó 8 - Cao thủ</option>
               <option value="9">Độ khó 9 - Kiện tướng</option>
               <option value="10">Độ khó 10 - Đại kiện tướng</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="pve-side">Quân cờ của bạn (quân <strong class="txt-x">X</strong> đi trước):</label>
+            <select id="pve-side">
+              <option value="random" selected>Ngẫu nhiên mỗi ván</option>
+              <option value="X">Luôn cầm X (đi trước)</option>
+              <option value="O">Luôn cầm O (đi sau)</option>
             </select>
           </div>
         </div>
@@ -167,8 +182,8 @@
     </div>
   </div>
 
-  <script src="js/config.js?v=3"></script>
-  <script src="js/storage.js?v=3"></script>
-  <script src="js/home.js?v=3"></script>
+  <script src="js/config.js?v=4"></script>
+  <script src="js/storage.js?v=4"></script>
+  <script src="js/home.js?v=4"></script>
 </body>
 </html>

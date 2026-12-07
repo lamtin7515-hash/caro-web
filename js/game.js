@@ -9,6 +9,24 @@
 
   let session = Storage.getSession();
   let isAiThinking = false;
+  let gameToken = 0; // tăng mỗi ván mới để huỷ nước đi máy đang chờ của ván cũ
+
+  function aiSymbol() {
+    return session.aiPlayer === Config.PLAYER_X ? Config.PLAYER_X : Config.PLAYER_O;
+  }
+
+  function humanSymbol() {
+    return aiSymbol() === Config.PLAYER_X ? Config.PLAYER_O : Config.PLAYER_X;
+  }
+
+  // Đổi quân giữa 2 người chơi (tên, tỉ số và phe của máy đi theo người chơi)
+  function swapSides() {
+    const sc = session.scores || { X: 0, O: 0 };
+    [session.playerX, session.playerO] = [session.playerO, session.playerX];
+    session.scores = { X: sc.O, O: sc.X };
+    if (session.mode === "pve") session.aiPlayer = humanSymbol();
+    Storage.saveSession(session);
+  }
 
   if (window.innerWidth <= 768) {
     twoTapToggle.checked = true;
@@ -38,11 +56,20 @@
   }
 
   function startNewGame() {
+    gameToken++;
     isAiThinking = false;
     GameLogic.reset();
     UI.hideResult();
+
+    // Ngẫu nhiên ai cầm X (đi trước) ở chế độ chơi với bạn / chơi với robot
+    if (session.randomSide && (session.mode === "pvp" || session.mode === "pve") && Math.random() < 0.5) {
+      swapSides();
+    }
+    syncHeaderInfo();
+
     UI.render();
     UI.centerBoard();
+    scheduleAiMove(); // nếu máy cầm X thì máy đi nước đầu
   }
 
   function updateHomeStats(result) {
@@ -52,7 +79,7 @@
     if (result.status === "DRAW") {
       stats.draw += 1;
     } else if (result.status === "WIN") {
-      if (result.player === "X") stats.win += 1;
+      if (result.player === humanSymbol()) stats.win += 1;
       else stats.loss += 1;
     }
     Storage.saveStats(stats);
@@ -161,29 +188,37 @@
       return;
     }
 
-    if (session.mode === "pve" && GameLogic.getCurrentPlayer() === Config.PLAYER_O) {
-      isAiThinking = true;
-      setTimeout(() => {
-        const aiMove = AI.getBestMove(GameLogic.getBoard(), session.difficulty || 1);
-        const aiResult = GameLogic.makeMove(aiMove.r, aiMove.c);
-        isAiThinking = false;
+    scheduleAiMove();
+  }
 
-        if (aiResult.valid) {
-          Audio.playMove(aiResult.player);
-          UI.render();
-          UI.scrollToCellIfNeeded(aiMove.r, aiMove.c);
+  function scheduleAiMove() {
+    if (session.mode !== "pve" || GameLogic.isGameOver()) return;
+    if (GameLogic.getCurrentPlayer() !== aiSymbol()) return;
 
-          if (aiResult.status !== "CONTINUE") {
-            handleWinOrDraw(aiResult);
-          }
+    const token = gameToken;
+    isAiThinking = true;
+    setTimeout(() => {
+      if (token !== gameToken) return; // ván này đã bị bỏ
+      const aiMove = AI.getBestMove(GameLogic.getBoard(), session.difficulty || 1, aiSymbol());
+      const aiResult = GameLogic.makeMove(aiMove.r, aiMove.c);
+      isAiThinking = false;
+
+      if (aiResult.valid) {
+        Audio.playMove(aiResult.player);
+        UI.render();
+        UI.scrollToCellIfNeeded(aiMove.r, aiMove.c);
+
+        if (aiResult.status !== "CONTINUE") {
+          handleWinOrDraw(aiResult);
         }
-      }, 220);
-    }
+      }
+    }, 220);
   }
 
   function handleCellClick(row, col) {
     if (isAiThinking || GameLogic.isGameOver()) return;
     if (GameLogic.getBoard()[row][col] !== null) return;
+    if (session.mode === "pve" && GameLogic.getCurrentPlayer() !== humanSymbol()) return;
 
     if (twoTapToggle.checked) {
       const preview = UI.getPreview();
@@ -270,11 +305,23 @@
 
   document.getElementById("btn-undo").addEventListener("click", () => {
     if (isAiThinking) return;
-    const steps = session.mode === "pve" && GameLogic.getCurrentPlayer() === Config.PLAYER_X ? 2 : 1;
-    if (GameLogic.undo(steps)) {
-      UI.hideResult();
-      UI.render();
+
+    if (session.mode === "pve") {
+      // Hoàn tác về lượt của người; nước mở đầu của máy (khi máy cầm X) không hoàn tác
+      const human = humanSymbol();
+      const minLen = aiSymbol() === Config.PLAYER_X ? 1 : 0;
+      if (GameLogic.getMoveHistory().length <= minLen) return;
+      do {
+        GameLogic.undo(1);
+      } while (
+        GameLogic.getCurrentPlayer() !== human &&
+        GameLogic.getMoveHistory().length > minLen
+      );
+    } else if (!GameLogic.undo(1)) {
+      return;
     }
+    UI.hideResult();
+    UI.render();
   });
 
   document.getElementById("btn-zoom-in").addEventListener("click", () => UI.zoom(Config.ZOOM_STEP));

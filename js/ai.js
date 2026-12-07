@@ -2,6 +2,9 @@ window.CaroApp = window.CaroApp || {};
 
 window.CaroApp.AI = (function () {
   const { BOARD_SIZE, WIN_LENGTH, PLAYER_X, PLAYER_O, MAX_LEVEL } = window.CaroApp.Config;
+  // Máy cầm quân nào (mặc định O). Được đặt lại mỗi lần gọi getBestMove.
+  let aiSide = PLAYER_O;
+  let humanSide = PLAYER_X;
   const DIRECTIONS = [
     [0, 1],
     [1, 0],
@@ -109,8 +112,8 @@ window.CaroApp.AI = (function () {
     return openEnds === 2 ? count + 0.45 : count;
   }
 
-  function scoreCell(board, row, col, cfg, forPlayer = PLAYER_O) {
-    const oppPlayer = forPlayer === PLAYER_O ? PLAYER_X : PLAYER_O;
+  function scoreCell(board, row, col, cfg, forPlayer = aiSide) {
+    const oppPlayer = forPlayer === aiSide ? humanSide : aiSide;
     let totalScore = 0;
     let strongAttackLines = 0;
     let strongDefenseLines = 0;
@@ -188,8 +191,8 @@ window.CaroApp.AI = (function () {
 
     for (let i = 0; i < candidates.length; i++) {
       const { r, c } = candidates[i];
-      const aiVal = scoreCell(board, r, c, cfg, PLAYER_O);
-      const humanVal = scoreCell(board, r, c, cfg, PLAYER_X);
+      const aiVal = scoreCell(board, r, c, cfg, aiSide);
+      const humanVal = scoreCell(board, r, c, cfg, humanSide);
       if (aiVal > bestAi) bestAi = aiVal;
       if (humanVal > bestHuman) bestHuman = humanVal;
     }
@@ -204,7 +207,7 @@ window.CaroApp.AI = (function () {
     const { candidates } = getCandidates(board);
     if (candidates.length === 0) return 0;
 
-    const activePlayer = isMaximizing ? PLAYER_O : PLAYER_X;
+    const activePlayer = isMaximizing ? aiSide : humanSide;
     const scored = candidates
       .map((cell) => ({
         r: cell.r,
@@ -217,9 +220,9 @@ window.CaroApp.AI = (function () {
     if (isMaximizing) {
       let maxEval = -Infinity;
       for (const move of scored) {
-        board[move.r][move.c] = PLAYER_O;
+        board[move.r][move.c] = aiSide;
         let evalScore;
-        if (checkImmediateFive(board, move.r, move.c, PLAYER_O)) {
+        if (checkImmediateFive(board, move.r, move.c, aiSide)) {
           evalScore = 1000000 + depth * 5000;
         } else {
           evalScore = minimax(board, depth - 1, alpha, beta, false, cfg);
@@ -234,9 +237,9 @@ window.CaroApp.AI = (function () {
     } else {
       let minEval = Infinity;
       for (const move of scored) {
-        board[move.r][move.c] = PLAYER_X;
+        board[move.r][move.c] = humanSide;
         let evalScore;
-        if (checkImmediateFive(board, move.r, move.c, PLAYER_X)) {
+        if (checkImmediateFive(board, move.r, move.c, humanSide)) {
           evalScore = -1000000 - depth * 5000;
         } else {
           evalScore = minimax(board, depth - 1, alpha, beta, true, cfg);
@@ -251,7 +254,9 @@ window.CaroApp.AI = (function () {
     }
   }
 
-  function getBestMove(board, difficulty = 5) {
+  function getBestMove(board, difficulty = 5, aiPlayer = PLAYER_O) {
+    aiSide = aiPlayer;
+    humanSide = aiPlayer === PLAYER_X ? PLAYER_O : PLAYER_X;
     const level = normalizeLevel(difficulty);
     const cfg = LEVEL_CONFIGS[level];
     const { candidates, hasPieces } = getCandidates(board);
@@ -266,7 +271,7 @@ window.CaroApp.AI = (function () {
 
     // 1. Nước thắng ngay lập tức (cấp thấp có thể bỏ lỡ)
     for (const cell of candidates) {
-      if (checkImmediateFive(board, cell.r, cell.c, PLAYER_O)) {
+      if (checkImmediateFive(board, cell.r, cell.c, aiSide)) {
         if (Math.random() < cfg.missWin) {
           skipped.add(keyOf(cell));
           continue;
@@ -277,7 +282,7 @@ window.CaroApp.AI = (function () {
 
     // 2. Nước chặn thua ngay lập tức (cấp thấp có thể bỏ lỡ)
     for (const cell of candidates) {
-      if (checkImmediateFive(board, cell.r, cell.c, PLAYER_X)) {
+      if (checkImmediateFive(board, cell.r, cell.c, humanSide)) {
         if (Math.random() < cfg.missBlock) {
           skipped.add(keyOf(cell));
           continue;
@@ -300,7 +305,7 @@ window.CaroApp.AI = (function () {
 
     // 4. Chấm điểm từng ô ứng viên
     const scoredCandidates = pool.map((cell) => {
-      let baseScore = scoreCell(board, cell.r, cell.c, cfg, PLAYER_O);
+      let baseScore = scoreCell(board, cell.r, cell.c, cfg, aiSide);
       if (cfg.noise > 0) {
         baseScore += (Math.random() - 0.5) * cfg.noise;
       }
@@ -322,7 +327,7 @@ window.CaroApp.AI = (function () {
     let bestVal = -Infinity;
 
     for (const move of topMoves) {
-      board[move.r][move.c] = PLAYER_O;
+      board[move.r][move.c] = aiSide;
       const val = minimax(board, cfg.depth - 1, -Infinity, Infinity, false, cfg);
       board[move.r][move.c] = null;
 

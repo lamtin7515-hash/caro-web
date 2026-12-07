@@ -183,16 +183,22 @@
         mode: "pvp",
         playerX: pX,
         playerO: pO,
+        randomSide: document.getElementById("pvp-side").value === "random",
         scores: { X: 0, O: 0 }
       });
       window.location.href = "game.html";
     } else if (selectedMode === "pve") {
       const pName = document.getElementById("pve-player-name").value.trim() || "Tín";
       const diff = Storage.normalizeDifficulty(document.getElementById("pve-difficulty").value);
+      const side = document.getElementById("pve-side").value; // random | X | O
+      const robotName = `Robot (Cấp ${diff})`;
+      const humanIsO = side === "O";
       Storage.saveSession({
         mode: "pve",
-        playerX: pName,
-        playerO: `Robot (Cấp ${diff})`,
+        playerX: humanIsO ? robotName : pName,
+        playerO: humanIsO ? pName : robotName,
+        aiPlayer: humanIsO ? "X" : "O",
+        randomSide: side === "random",
         difficulty: diff,
         scores: { X: 0, O: 0 }
       });
