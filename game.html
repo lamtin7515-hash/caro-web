@@ -7,6 +7,22 @@
     <link rel="stylesheet" href="css/common.css?v=4" />
     <link rel="stylesheet" href="css/game.css?v=4" />
     <link rel="stylesheet" href="css/responsive.css?v=4" />
+  <style>
+    .online-game-status {
+      margin-top: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #ecfeff;
+      color: #0f766e;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+    }
+    .online-game-status.is-error {
+      background: #fef2f2;
+      color: #b91c1c;
+    }
+  </style>
 </head>
 <body class="game-body">
   <!-- Thanh điều khiển gọn ghim cố định phía trên -->
@@ -71,6 +87,8 @@
         </div>
       </div>
 
+      <div id="online-game-status" class="online-game-status hidden" role="status" aria-live="polite"></div>
+
       <!-- Banner kết quả ván đấu -->
       <div id="result-banner" class="result-banner hidden">
         <span id="result-text">Chiến thắng!</span>
@@ -107,6 +125,7 @@
   <script src="js/gameLogic.js?v=4"></script>
   <script src="js/ai.js?v=4"></script>
   <script src="js/ui.js?v=4"></script>
-  <script src="js/game.js?v=4"></script>
+  <script src="js/game.js?v=5"></script>
+  <script type="module" src="js/online-game.js?v=1"></script>
 </body>
 </html>

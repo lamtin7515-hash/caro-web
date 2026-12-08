@@ -1,3 +1,4 @@
+
 (function () {
   const { Config, Storage, Audio, GameLogic, AI, UI } = window.CaroApp;
 
@@ -8,8 +9,10 @@
   const standingsModal = document.getElementById("standings-modal");
 
   let session = Storage.getSession();
+  if (session.mode === "online") return;
+
   let isAiThinking = false;
-  let gameToken = 0; // tăng mỗi ván mới để huỷ nước đi máy đang chờ của ván cũ
+  let gameToken = 0;
 
   function aiSymbol() {
     return session.aiPlayer === Config.PLAYER_X ? Config.PLAYER_X : Config.PLAYER_O;
@@ -19,7 +22,7 @@
     return aiSymbol() === Config.PLAYER_X ? Config.PLAYER_O : Config.PLAYER_X;
   }
 
-  // Đổi quân giữa 2 người chơi (tên, tỉ số và phe của máy đi theo người chơi)
+  // Swap player names, scores, and sides.
   function swapSides() {
     const sc = session.scores || { X: 0, O: 0 };
     [session.playerX, session.playerO] = [session.playerO, session.playerX];
@@ -61,27 +64,32 @@
     GameLogic.reset();
     UI.hideResult();
 
-    // Ngẫu nhiên ai cầm X (đi trước) ở chế độ chơi với bạn / chơi với robot
-    if (session.randomSide && (session.mode === "pvp" || session.mode === "pve") && Math.random() < 0.5) {
+    if (
+      session.randomSide &&
+      (session.mode === "pvp" || session.mode === "pve") &&
+      Math.random() < 0.5
+    ) {
       swapSides();
     }
-    syncHeaderInfo();
 
+    syncHeaderInfo();
     UI.render();
     UI.centerBoard();
-    scheduleAiMove(); // nếu máy cầm X thì máy đi nước đầu
+    scheduleAiMove();
   }
 
   function updateHomeStats(result) {
     if (session.mode !== "pve") return;
 
     const stats = Storage.getStats();
+
     if (result.status === "DRAW") {
       stats.draw += 1;
     } else if (result.status === "WIN") {
       if (result.player === humanSymbol()) stats.win += 1;
       else stats.loss += 1;
     }
+
     Storage.saveStats(stats);
   }
 
@@ -99,6 +107,7 @@
     if (result.status === "WIN") {
       const winnerName = result.player === "X" ? match.playerX : match.playerO;
       match.winner = winnerName;
+
       if (result.player === "X" && pX) {
         pX.win += 1;
         pX.points += 3;
@@ -110,17 +119,22 @@
       }
     } else {
       match.winner = "DRAW";
+
       if (pX) {
         pX.draw += 1;
         pX.points += 1;
       }
+
       if (pO) {
         pO.draw += 1;
         pO.points += 1;
       }
     }
 
-    if (tour.format === "knockout" && tour.currentMatchIndex === tour.matches.length - 1) {
+    if (
+      tour.format === "knockout" &&
+      tour.currentMatchIndex === tour.matches.length - 1
+    ) {
       const roundWinners = tour.matches
         .slice(Math.max(0, tour.matches.length - Math.ceil(tour.players.length / 2)))
         .map((m) => (m.winner === "DRAW" ? m.playerX : m.winner));
@@ -128,16 +142,23 @@
       if (roundWinners.length >= 2) {
         for (let i = 0; i < roundWinners.length; i += 2) {
           if (i + 1 < roundWinners.length) {
-            tour.matches.push({ playerX: roundWinners[i], playerO: roundWinners[i + 1], winner: null });
+            tour.matches.push({
+              playerX: roundWinners[i],
+              playerO: roundWinners[i + 1],
+              winner: null
+            });
           }
         }
       }
     }
 
     tour.currentMatchIndex += 1;
+
     if (tour.currentMatchIndex >= tour.matches.length) {
       tour.finished = true;
-      const sorted = [...tour.players].sort((a, b) => b.points - a.points || b.win - a.win);
+      const sorted = [...tour.players].sort(
+        (a, b) => b.points - a.points || b.win - a.win
+      );
       tour.champion = sorted[0]?.name || "";
     }
 
@@ -154,22 +175,33 @@
       UI.updateScores(session.scores);
       Audio.playWin();
 
-      const winnerName = result.player === "X" ? session.playerX : session.playerO;
+      const winnerName =
+        result.player === "X" ? session.playerX : session.playerO;
 
       if (session.mode === "tournament") {
         const tour = recordTournamentMatch(result);
+
         if (tour && tour.finished) {
-          UI.showResult(`🏆 ${winnerName} thắng! Nhà vô địch giải: ${tour.champion}`, "Xem bảng xếp hạng");
+          UI.showResult(
+            `🏆 ${winnerName} thắng! Nhà vô địch giải: ${tour.champion}`,
+            "Xem bảng xếp hạng"
+          );
         } else {
           UI.showResult(`🎉 ${winnerName} thắng trận này!`, "Trận tiếp theo");
         }
       } else {
-        UI.showResult(`🎉 ${winnerName} (${result.player}) chiến thắng!`, "Chơi ván mới");
+        UI.showResult(
+          `🎉 ${winnerName} (${result.player}) chiến thắng!`,
+          "Chơi ván mới"
+        );
       }
     } else if (result.status === "DRAW") {
       if (session.mode === "tournament") {
         const tour = recordTournamentMatch(result);
-        UI.showResult("Hòa cờ!", tour && tour.finished ? "Xem bảng xếp hạng" : "Trận tiếp theo");
+        UI.showResult(
+          "Hòa cờ!",
+          tour && tour.finished ? "Xem bảng xếp hạng" : "Trận tiếp theo"
+        );
       } else {
         UI.showResult("Hòa cờ! Bàn cờ đã kín.", "Chơi ván mới");
       }
@@ -197,9 +229,16 @@
 
     const token = gameToken;
     isAiThinking = true;
+
     setTimeout(() => {
-      if (token !== gameToken) return; // ván này đã bị bỏ
-      const aiMove = AI.getBestMove(GameLogic.getBoard(), session.difficulty || 1, aiSymbol());
+      if (token !== gameToken) return;
+
+      const aiMove = AI.getBestMove(
+        GameLogic.getBoard(),
+        session.difficulty || 1,
+        aiSymbol()
+      );
+
       const aiResult = GameLogic.makeMove(aiMove.r, aiMove.c);
       isAiThinking = false;
 
@@ -218,10 +257,17 @@
   function handleCellClick(row, col) {
     if (isAiThinking || GameLogic.isGameOver()) return;
     if (GameLogic.getBoard()[row][col] !== null) return;
-    if (session.mode === "pve" && GameLogic.getCurrentPlayer() !== humanSymbol()) return;
+
+    if (
+      session.mode === "pve" &&
+      GameLogic.getCurrentPlayer() !== humanSymbol()
+    ) {
+      return;
+    }
 
     if (twoTapToggle.checked) {
       const preview = UI.getPreview();
+
       if (!preview || preview.r !== row || preview.c !== col) {
         UI.setPreview(row, col, GameLogic.getCurrentPlayer());
         Audio.playPreview();
@@ -237,7 +283,10 @@
     if (!tour) return;
 
     document.getElementById("standings-title").textContent = `🏆 ${tour.name}`;
-    const sorted = [...tour.players].sort((a, b) => b.points - a.points || b.win - a.win);
+
+    const sorted = [...tour.players].sort(
+      (a, b) => b.points - a.points || b.win - a.win
+    );
 
     let html = `
       <table class="standings-table">
@@ -253,6 +302,7 @@
         </thead>
         <tbody>
     `;
+
     sorted.forEach((p, idx) => {
       html += `
         <tr>
@@ -265,6 +315,7 @@
         </tr>
       `;
     });
+
     html += "</tbody></table>";
 
     if (tour.finished) {
@@ -286,11 +337,14 @@
   document.getElementById("btn-next-action").addEventListener("click", () => {
     if (session.mode === "tournament") {
       const tour = Storage.getTournament();
+
       if (tour && !tour.finished) {
         const nextMatch = tour.matches[tour.currentMatchIndex];
+
         session.playerX = nextMatch.playerX;
         session.playerO = nextMatch.playerO;
         session.scores = { X: 0, O: 0 };
+
         Storage.saveSession(session);
         syncHeaderInfo();
         startNewGame();
@@ -307,10 +361,11 @@
     if (isAiThinking) return;
 
     if (session.mode === "pve") {
-      // Hoàn tác về lượt của người; nước mở đầu của máy (khi máy cầm X) không hoàn tác
       const human = humanSymbol();
       const minLen = aiSymbol() === Config.PLAYER_X ? 1 : 0;
+
       if (GameLogic.getMoveHistory().length <= minLen) return;
+
       do {
         GameLogic.undo(1);
       } while (
@@ -320,6 +375,7 @@
     } else if (!GameLogic.undo(1)) {
       return;
     }
+
     UI.hideResult();
     UI.render();
   });
