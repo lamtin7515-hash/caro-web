@@ -302,25 +302,28 @@ async function joinRoom() {
     }
 
     const transaction = await runTransaction(
-      roomReference,
-      (currentRoom) => {
-        if (!currentRoom) return;
+  roomReference,
+  (currentRoom) => {
+    // Use the previously fetched room when the local cache is empty.
+    const room = currentRoom ?? existingRoom;
 
-        const currentStatus = String(currentRoom.status ?? "").trim().toUpperCase();
-        const currentGuestUid = String(currentRoom.guestUid ?? "").trim();
+    if (!room) return;
 
-        if (currentStatus !== "WAITING" || currentGuestUid) return;
-        if (currentRoom.hostUid === user.uid) return;
+    const currentStatus = String(room.status ?? "").trim().toUpperCase();
+    const currentGuestUid = String(room.guestUid ?? "").trim();
 
-        return {
-          ...currentRoom,
-          guestUid: user.uid,
-          guestName,
-          status: "READY"
-        };
-      },
-      { applyLocally: false }
-    );
+    if (currentStatus !== "WAITING" || currentGuestUid) return;
+    if (room.hostUid === user.uid) return;
+
+    return {
+      ...room,
+      guestUid: user.uid,
+      guestName,
+      status: "READY"
+    };
+  },
+  { applyLocally: false }
+);
 
     if (!transaction.committed) {
       const latestSnapshot = await get(roomReference);
