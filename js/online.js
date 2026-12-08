@@ -1,6 +1,8 @@
 
 import { database, authReady } from "./firebase.js";
 import {
+  get,
+  onValue,
   ref,
   runTransaction,
   serverTimestamp
@@ -18,7 +20,9 @@ import {
   const guestNameInput = document.getElementById("online-guest-name");
   const roomIdInput = document.getElementById("online-room-id");
   const roomCodeOutput = document.getElementById("online-room-code-output");
-  const resultHostName = document.getElementById("online-result-host-name");
+  const resultDescription = resultPanel.querySelectorAll(".online-panel-description")[0];
+  const resultPlayers = resultPanel.querySelectorAll(".online-panel-description")[1];
+  const resultStatus = resultPanel.querySelector(".online-note");
   const feedback = document.getElementById("online-feedback");
   const backButton = document.getElementById("btn-back-online");
   const closeButton = document.getElementById("btn-close-online-modal");
@@ -30,10 +34,11 @@ import {
   const ROOM_CODE_CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
   let activePanel = "menu";
-  let isCreatingRoom = false;
+  let isProcessing = false;
   let currentRoomCode = "";
+  let roomListenerUnsubscribe = null;
 
-  if (!modal || !openButton || !actionButton) {
+  if (!modal || !openButton || !actionButton || !resultPanel) {
     console.error("[Online] Online room elements are missing from index.html.");
     return;
   }
@@ -56,17 +61,9 @@ import {
     hideAllPanels();
     setFeedback("");
 
-    backButton.classList.toggle(
-      "hidden",
-      panelName === "menu" || panelName === "result"
-    );
-
+    backButton.classList.toggle("hidden", panelName === "menu" || panelName === "result");
     closeFooterButton.classList.remove("hidden");
-
-    actionButton.classList.toggle(
-      "hidden",
-      panelName === "menu" || panelName === "result"
-    );
+    actionButton.classList.toggle("hidden", panelName === "menu" || panelName === "result");
 
     if (panelName === "menu") {
       title.textContent = "Chơi online";
@@ -80,11 +77,12 @@ import {
     } else if (panelName === "join") {
       title.textContent = "Tham gia phòng online";
       joinPanel.classList.remove("hidden");
-      actionButton.textContent = "Chưa triển khai";
-      actionButton.disabled = true;
+      joinPanel.querySelector(".online-panel-description").textContent =
+        "Nhập tên hiển thị và mã phòng gồm 6 ký tự do người tạo phòng cung cấp.";
+      actionButton.textContent = "Tham gia phòng";
+      actionButton.disabled = false;
       guestNameInput.focus();
     } else if (panelName === "result") {
-      title.textContent = "Phòng đã được tạo";
       resultPanel.classList.remove("hidden");
     }
   }
@@ -95,8 +93,7 @@ import {
   }
 
   function closeModal() {
-    if (isCreatingRoom) return;
-
+    if (isProcessing) return;
     modal.classList.add("hidden");
     showPanel("menu");
   }
@@ -111,7 +108,28 @@ import {
     ).join("");
   }
 
-  // Create a unique room using a Firebase transaction.
+  function showRoomResult({ roomCode, heading, description, players, status }) {
+    currentRoomCode = roomCode;
+    roomCodeOutput.textContent = roomCode;
+    resultDescription.textContent = description;
+    resultPlayers.textContent = players;
+    resultStatus.textContent = status;
+    showPanel("result");
+    title.textContent = heading;
+  }
+
+  function setProcessing(value, label = "") {
+    isProcessing = value;
+    actionButton.disabled = value || activePanel === "menu" || activePanel === "result";
+    backButton.disabled = value;
+    closeButton.disabled = value;
+    closeFooterButton.disabled = value;
+
+    if (label && activePanel !== "result") {
+      actionButton.textContent = label;
+    }
+  }
+
   async function createRoomRecord(hostName, user) {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const roomCode = generateRoomCode();
@@ -131,9 +149,7 @@ import {
         { applyLocally: false }
       );
 
-      if (result.committed) {
-        return roomCode;
-      }
+      if (result.committed) return roomCode;
     }
 
     throw new Error("Không thể tạo mã phòng duy nhất. Vui lòng thử lại.");
@@ -154,62 +170,174 @@ import {
       return;
     }
 
-    if (isCreatingRoom) return;
+    if (isProcessing) return;
 
-    isCreatingRoom = true;
-    actionButton.disabled = true;
-    backButton.disabled = true;
-    closeButton.disabled = true;
-    closeFooterButton.disabled = true;
-
-    actionButton.textContent = "Đang tạo phòng...";
+    setProcessing(true, "Đang tạo phòng...");
     setFeedback("Đang kết nối Firebase và tạo phòng...");
 
     try {
       const user = await authReady;
 
       if (!user || !user.uid) {
-        throw new Error(
-          "Không xác định được người chơi. Vui lòng tải lại trang."
-        );
+        throw new Error("Không xác định được người chơi. Vui lòng tải lại trang.");
       }
 
-      currentRoomCode = await createRoomRecord(hostName, user);
+      if (roomListenerUnsubscribe) {
+        roomListenerUnsubscribe();
+        roomListenerUnsubscribe = null;
+      }
 
-      roomCodeOutput.textContent = currentRoomCode;
-      resultHostName.textContent = hostName;
+      const roomCode = await createRoomRecord(hostName, user);
 
-      showPanel("result");
+      showRoomResult({
+        roomCode,
+        heading: "Phòng đã được tạo",
+        description: "Phòng đã được lưu trên Firebase. Hãy gửi mã này cho người chơi thứ hai.",
+        players: `Người tạo phòng: ${hostName} · Quân X`,
+        status: "Trạng thái: Đang chờ người chơi thứ hai."
+      });
+
+      const roomReference = ref(database, `rooms/${roomCode}`);
+
+      roomListenerUnsubscribe = onValue(
+        roomReference,
+        (snapshot) => {
+          const room = snapshot.val();
+
+          if (!room || room.hostUid !== user.uid) return;
+
+          if (room.status === "READY" && room.guestName) {
+            resultPlayers.textContent =
+              `Người tạo phòng: ${room.hostName} · Quân X | Người tham gia: ${room.guestName} · Quân O`;
+
+            resultStatus.textContent = "Đã có đủ hai người chơi. Phòng đã sẵn sàng.";
+            setFeedback(`${room.guestName} đã tham gia phòng.`);
+          }
+        },
+        (error) => {
+          console.error("[Online] Room listener failed:", error);
+        }
+      );
+
       setFeedback("Tạo phòng thành công. Hãy gửi mã phòng cho bạn bè.");
-
-      console.info("[Online] Room created:", currentRoomCode);
+      console.info("[Online] Room created:", roomCode);
     } catch (error) {
       console.error("[Online] Failed to create room:", error);
+      const message = String(error?.message || error);
 
-      const errorMessage = String(error?.message || error);
-
-      if (
-        errorMessage.toLowerCase().includes("permission_denied") ||
-        errorMessage.toLowerCase().includes("permission denied")
-      ) {
-        setFeedback(
-          "Firebase từ chối ghi dữ liệu. Hãy kiểm tra Realtime Database Rules.",
-          true
-        );
+      if (message.toLowerCase().includes("permission_denied") ||
+          message.toLowerCase().includes("permission denied")) {
+        setFeedback("Firebase từ chối tạo phòng. Hãy kiểm tra Realtime Database Rules.", true);
       } else {
-        setFeedback(`Không thể tạo phòng: ${errorMessage}`, true);
+        setFeedback(`Không thể tạo phòng: ${message}`, true);
       }
     } finally {
-      isCreatingRoom = false;
+      setProcessing(false);
+      if (activePanel === "create") actionButton.textContent = "Tạo phòng";
+    }
+  }
 
-      actionButton.disabled = activePanel !== "create";
-      backButton.disabled = false;
-      closeButton.disabled = false;
-      closeFooterButton.disabled = false;
+  async function joinRoom() {
+    const guestName = guestNameInput.value.trim();
+    const roomCode = roomIdInput.value.trim().toUpperCase();
 
-      if (activePanel === "create") {
-        actionButton.textContent = "Tạo phòng";
+    if (!guestName) {
+      setFeedback("Vui lòng nhập tên hiển thị.", true);
+      guestNameInput.focus();
+      return;
+    }
+
+    if (guestName.length > 20) {
+      setFeedback("Tên hiển thị không được vượt quá 20 ký tự.", true);
+      guestNameInput.focus();
+      return;
+    }
+
+    const codePattern = new RegExp(
+      `^[${ROOM_CODE_CHARACTERS}]{${ROOM_CODE_LENGTH}}$`
+    );
+
+    if (!codePattern.test(roomCode)) {
+      setFeedback("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số hợp lệ.", true);
+      roomIdInput.focus();
+      return;
+    }
+
+    if (isProcessing) return;
+
+    setProcessing(true, "Đang tham gia...");
+    setFeedback("Đang kiểm tra mã phòng...");
+
+    try {
+      const user = await authReady;
+
+      if (!user || !user.uid) {
+        throw new Error("Không xác định được người chơi. Vui lòng tải lại trang.");
       }
+
+      const roomReference = ref(database, `rooms/${roomCode}`);
+      const roomSnapshot = await get(roomReference);
+
+      if (!roomSnapshot.exists()) {
+        throw new Error("Không tìm thấy phòng. Hãy kiểm tra lại mã phòng.");
+      }
+
+      const existingRoom = roomSnapshot.val();
+
+      if (existingRoom.hostUid === user.uid) {
+        throw new Error("Bạn không thể tham gia phòng do chính mình tạo trên cùng tài khoản này.");
+      }
+
+      if (existingRoom.status !== "WAITING" || existingRoom.guestUid) {
+        throw new Error("Phòng đã có người tham gia hoặc không còn ở trạng thái chờ.");
+      }
+
+      const transaction = await runTransaction(
+        roomReference,
+        (currentRoom) => {
+          if (!currentRoom) return;
+          if (currentRoom.status !== "WAITING" || currentRoom.guestUid) return;
+          if (currentRoom.hostUid === user.uid) return;
+
+          return {
+            ...currentRoom,
+            guestUid: user.uid,
+            guestName,
+            status: "READY"
+          };
+        },
+        { applyLocally: false }
+      );
+
+      if (!transaction.committed) {
+        throw new Error("Phòng vừa có người khác tham gia. Vui lòng dùng mã phòng khác.");
+      }
+
+      const joinedRoom = transaction.snapshot.val();
+
+      showRoomResult({
+        roomCode,
+        heading: "Tham gia phòng thành công",
+        description: "Bạn đã vào phòng thành công. Thông tin phòng đã được cập nhật trên Firebase.",
+        players: `Chủ phòng: ${joinedRoom.hostName} · Quân X | Bạn: ${guestName} · Quân O`,
+        status: "Đã đủ hai người chơi. Bước tiếp theo sẽ kết nối bàn cờ online."
+      });
+
+      setFeedback("Tham gia phòng thành công.");
+      console.info("[Online] Joined room:", roomCode);
+    } catch (error) {
+      console.error("[Online] Failed to join room:", error);
+      const message = String(error?.message || error);
+
+      if (message.toLowerCase().includes("permission_denied") ||
+          message.toLowerCase().includes("permission denied")) {
+        setFeedback("Firebase từ chối tham gia phòng. Hãy cập nhật Realtime Database Rules theo hướng dẫn.", true);
+      } else {
+        setFeedback(message, true);
+      }
+    } finally {
+      setProcessing(false);
+      if (activePanel === "join") actionButton.textContent = "Tham gia phòng";
     }
   }
 
@@ -221,10 +349,7 @@ import {
       setFeedback("Đã sao chép mã phòng.");
     } catch (error) {
       console.error("[Online] Copy failed:", error);
-      setFeedback(
-        "Không thể tự động sao chép. Bạn hãy chọn và sao chép mã phòng.",
-        true
-      );
+      setFeedback("Không thể tự động sao chép. Bạn hãy chọn và sao chép mã phòng.", true);
     }
   }
 
@@ -234,18 +359,17 @@ import {
 
   backButton.addEventListener("click", () => showPanel("menu"));
 
-  document
-    .getElementById("btn-show-create-room")
-    .addEventListener("click", () => showPanel("create"));
+  document.getElementById("btn-show-create-room").addEventListener("click", () => {
+    showPanel("create");
+  });
 
-  document
-    .getElementById("btn-show-join-room")
-    .addEventListener("click", () => showPanel("join"));
+  document.getElementById("btn-show-join-room").addEventListener("click", () => {
+    showPanel("join");
+  });
 
   actionButton.addEventListener("click", () => {
-    if (activePanel === "create") {
-      createRoom();
-    }
+    if (activePanel === "create") createRoom();
+    if (activePanel === "join") joinRoom();
   });
 
   copyButton.addEventListener("click", copyRoomCode);
@@ -258,16 +382,11 @@ import {
   });
 
   modal.addEventListener("click", (event) => {
-    if (event.target === modal) {
-      closeModal();
-    }
+    if (event.target === modal) closeModal();
   });
 
   document.addEventListener("keydown", (event) => {
-    if (
-      event.key === "Escape" &&
-      !modal.classList.contains("hidden")
-    ) {
+    if (event.key === "Escape" && !modal.classList.contains("hidden")) {
       closeModal();
     }
   });
