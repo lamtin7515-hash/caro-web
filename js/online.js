@@ -237,109 +237,138 @@ import {
     }
   }
 
-  async function joinRoom() {
-    const guestName = guestNameInput.value.trim();
-    const roomCode = roomIdInput.value.trim().toUpperCase();
+  
+async function joinRoom() {
+  const guestName = guestNameInput.value.trim();
+  const roomCode = roomIdInput.value.trim().toUpperCase();
 
-    if (!guestName) {
-      setFeedback("Vui lòng nhập tên hiển thị.", true);
-      guestNameInput.focus();
-      return;
+  if (!guestName || guestName.length > 20) {
+    setFeedback("Tên hiển thị phải có từ 1 đến 20 ký tự.", true);
+    guestNameInput.focus();
+    return;
+  }
+
+  if (!new RegExp(`^[${ROOM_CODE_CHARACTERS}]{${ROOM_CODE_LENGTH}}$`).test(roomCode)) {
+    setFeedback("Mã phòng phải gồm đúng 6 ký tự.", true);
+    roomIdInput.focus();
+    return;
+  }
+
+  if (isProcessing) return;
+
+  setProcessing(true, "Đang tham gia...");
+  setFeedback("Đang kiểm tra mã phòng...");
+
+  try {
+    const user = await authReady;
+    if (!user?.uid) {
+      throw new Error("Không xác định được người chơi. Vui lòng tải lại trang.");
     }
 
-    if (guestName.length > 20) {
-      setFeedback("Tên hiển thị không được vượt quá 20 ký tự.", true);
-      guestNameInput.focus();
-      return;
+    const roomReference = ref(database, `rooms/${roomCode}`);
+    const roomSnapshot = await get(roomReference);
+
+    if (!roomSnapshot.exists()) {
+      throw new Error("Không tìm thấy phòng. Hãy kiểm tra lại mã phòng.");
     }
 
-    const codePattern = new RegExp(
-      `^[${ROOM_CODE_CHARACTERS}]{${ROOM_CODE_LENGTH}}$`
+    const existingRoom = roomSnapshot.val();
+    const status = String(existingRoom.status ?? "").trim().toUpperCase();
+    const guestUid = String(existingRoom.guestUid ?? "").trim();
+
+    console.info("[Online] Room state before joining:", {
+      roomCode,
+      status,
+      guestUid: guestUid || null,
+      guestName: existingRoom.guestName ?? null,
+      hostUid: existingRoom.hostUid,
+      currentUid: user.uid
+    });
+
+    if (existingRoom.hostUid === user.uid) {
+      throw new Error("Bạn đang sử dụng tài khoản đã tạo phòng. Hãy dùng tài khoản khác.");
+    }
+
+    if (guestUid) {
+      throw new Error(
+        `Phòng đã có người tham gia: ${existingRoom.guestName || "người chơi thứ hai"}.`
+      );
+    }
+
+    if (status !== "WAITING") {
+      throw new Error(
+        `Phòng hiện có trạng thái "${existingRoom.status ?? "không xác định"}", không phải WAITING.`
+      );
+    }
+
+    const transaction = await runTransaction(
+      roomReference,
+      (currentRoom) => {
+        if (!currentRoom) return;
+
+        const currentStatus = String(currentRoom.status ?? "").trim().toUpperCase();
+        const currentGuestUid = String(currentRoom.guestUid ?? "").trim();
+
+        if (currentStatus !== "WAITING" || currentGuestUid) return;
+        if (currentRoom.hostUid === user.uid) return;
+
+        return {
+          ...currentRoom,
+          guestUid: user.uid,
+          guestName,
+          status: "READY"
+        };
+      },
+      { applyLocally: false }
     );
 
-    if (!codePattern.test(roomCode)) {
-      setFeedback("Mã phòng phải gồm đúng 6 ký tự chữ hoặc số hợp lệ.", true);
-      roomIdInput.focus();
-      return;
+    if (!transaction.committed) {
+      const latestSnapshot = await get(roomReference);
+      const latestRoom = latestSnapshot.val();
+
+      if (latestRoom?.guestUid) {
+        throw new Error(
+          `Phòng vừa được ${latestRoom.guestName || "người khác"} tham gia.`
+        );
+      }
+
+      throw new Error(
+        `Không thể tham gia phòng. Trạng thái hiện tại: ${latestRoom?.status || "không xác định"}.`
+      );
     }
 
-    if (isProcessing) return;
+    const joinedRoom = transaction.snapshot.val();
 
-    setProcessing(true, "Đang tham gia...");
-    setFeedback("Đang kiểm tra mã phòng...");
+    showRoomResult({
+      roomCode,
+      heading: "Tham gia phòng thành công",
+      description: "Bạn đã tham gia phòng thành công.",
+      players: `Chủ phòng: ${joinedRoom.hostName} · Quân X | Bạn: ${guestName} · Quân O`,
+      status: "Đã đủ hai người chơi. Phòng đã sẵn sàng."
+    });
 
-    try {
-      const user = await authReady;
+    setFeedback("Tham gia phòng thành công.");
+    console.info("[Online] Joined room:", roomCode);
 
-      if (!user || !user.uid) {
-        throw new Error("Không xác định được người chơi. Vui lòng tải lại trang.");
-      }
+  } catch (error) {
+    console.error("[Online] Failed to join room:", error);
+    const message = String(error?.message || error);
 
-      const roomReference = ref(database, `rooms/${roomCode}`);
-      const roomSnapshot = await get(roomReference);
+    if (message.toLowerCase().includes("permission_denied") ||
+        message.toLowerCase().includes("permission denied")) {
+      setFeedback("Firebase từ chối tham gia phòng. Hãy kiểm tra Security Rules.", true);
+    } else {
+      setFeedback(message, true);
+    }
+  } finally {
+    setProcessing(false);
 
-      if (!roomSnapshot.exists()) {
-        throw new Error("Không tìm thấy phòng. Hãy kiểm tra lại mã phòng.");
-      }
-
-      const existingRoom = roomSnapshot.val();
-
-      if (existingRoom.hostUid === user.uid) {
-        throw new Error("Bạn không thể tham gia phòng do chính mình tạo trên cùng tài khoản này.");
-      }
-
-      if (existingRoom.status !== "WAITING" || existingRoom.guestUid) {
-        throw new Error("Phòng đã có người tham gia hoặc không còn ở trạng thái chờ.");
-      }
-
-      const transaction = await runTransaction(
-        roomReference,
-        (currentRoom) => {
-          if (!currentRoom) return;
-          if (currentRoom.status !== "WAITING" || currentRoom.guestUid) return;
-          if (currentRoom.hostUid === user.uid) return;
-
-          return {
-            ...currentRoom,
-            guestUid: user.uid,
-            guestName,
-            status: "READY"
-          };
-        },
-        { applyLocally: false }
-      );
-
-      if (!transaction.committed) {
-        throw new Error("Phòng vừa có người khác tham gia. Vui lòng dùng mã phòng khác.");
-      }
-
-      const joinedRoom = transaction.snapshot.val();
-
-      showRoomResult({
-        roomCode,
-        heading: "Tham gia phòng thành công",
-        description: "Bạn đã vào phòng thành công. Thông tin phòng đã được cập nhật trên Firebase.",
-        players: `Chủ phòng: ${joinedRoom.hostName} · Quân X | Bạn: ${guestName} · Quân O`,
-        status: "Đã đủ hai người chơi. Bước tiếp theo sẽ kết nối bàn cờ online."
-      });
-
-      setFeedback("Tham gia phòng thành công.");
-      console.info("[Online] Joined room:", roomCode);
-    } catch (error) {
-      console.error("[Online] Failed to join room:", error);
-      const message = String(error?.message || error);
-
-      if (message.toLowerCase().includes("permission_denied") ||
-          message.toLowerCase().includes("permission denied")) {
-        setFeedback("Firebase từ chối tham gia phòng. Hãy cập nhật Realtime Database Rules theo hướng dẫn.", true);
-      } else {
-        setFeedback(message, true);
-      }
-    } finally {
-      setProcessing(false);
-      if (activePanel === "join") actionButton.textContent = "Tham gia phòng";
+    if (activePanel === "join") {
+      actionButton.textContent = "Tham gia phòng";
     }
   }
+}
+
 
   async function copyRoomCode() {
     if (!currentRoomCode) return;
