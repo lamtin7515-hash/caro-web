@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -7,9 +8,181 @@
   <link rel="stylesheet" href="css/common.css?v=4" />
   <link rel="stylesheet" href="css/home.css?v=4" />
   <link rel="stylesheet" href="css/responsive.css?v=4" />
+
+  <style>
+    .online-entry-btn {
+  width: 100%;
+  padding: 15px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.1s;
+}
+
+    .online-entry-btn:hover {
+      border-color: var(--teal-primary);
+      box-shadow: 0 4px 12px rgba(20,184,166,.12);
+    }
+
+    .online-entry-btn:active {
+      transform: scale(.99);
+    }
+
+    .online-entry-btn .mode-icon {
+  color: var(--teal-hover);
+  flex-shrink: 0;
+}
+
+.online-entry-text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+    .online-entry-text .mode-label {
+      font-size: 1.05rem;
+      font-weight: 600;
+    }
+
+    .online-entry-description,
+    .online-intro,
+    .online-panel-description {
+      color: var(--text-muted);
+      font-size: .85rem;
+      line-height: 1.5;
+    }
+
+    .online-modal-box {
+      max-width: 480px;
+    }
+
+    .online-choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .online-choice-btn {
+      min-height: 120px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 9px;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid var(--border-color);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: border-color .15s, box-shadow .15s, transform .1s;
+    }
+
+    .online-choice-btn:hover {
+      border-color: var(--teal-primary);
+      box-shadow: 0 4px 12px rgba(20,184,166,.1);
+    }
+
+    .online-choice-btn:active {
+      transform: scale(.98);
+    }
+
+    .online-choice-btn svg {
+      width: 25px;
+      height: 25px;
+      color: var(--teal-hover);
+    }
+
+    .online-choice-btn strong {
+      color: var(--text-main);
+      font-size: .95rem;
+    }
+
+    .online-choice-btn small {
+      color: var(--text-muted);
+      font-size: .78rem;
+      line-height: 1.4;
+    }
+
+    .online-note {
+      margin-top: 12px;
+      padding: 11px 12px;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: .82rem;
+      line-height: 1.5;
+    }
+
+    .online-room-code {
+      text-transform: uppercase;
+      letter-spacing: .12em;
+    }
+
+    .online-result-code {
+      margin: 16px 0;
+      padding: 18px;
+      text-align: center;
+      background: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    .online-result-code-label {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    #online-room-code-output {
+      display: block;
+      color: var(--text-main);
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .online-feedback {
+      min-height: 1.3em;
+      margin-top: 12px;
+      font-size: .84rem;
+      line-height: 1.45;
+    }
+
+    .online-feedback.is-error {
+      color: #dc2626;
+    }
+
+    .online-feedback.is-success {
+      color: #0f766e;
+    }
+
+    @media (max-width: 480px) {
+      .online-choice-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .online-choice-btn {
+        min-height: 96px;
+      }
+    }
+  </style>
 </head>
+
 <body class="home-body">
   <div class="home-wrapper">
+
     <!-- Phần đầu trang -->
     <header class="home-header">
       <div class="brand-box">
@@ -19,6 +192,7 @@
           <span class="dot-teal"></span><span class="dot-dark"></span><span class="dot-dark"></span><span></span>
           <span></span><span></span><span></span><span class="dot-teal"></span>
         </div>
+
         <div class="brand-text">
           <h1>Cờ caro 20×20</h1>
           <p>Người đầu tiên nối được năm quân cờ sẽ thắng</p>
@@ -26,18 +200,36 @@
       </div>
     </header>
 
-    <!-- Bố cục 2 cột: Menu chế độ chơi & Tiến trình trò chơi -->
+    <!-- Bố cục 2 cột -->
     <main class="home-grid">
-      <!-- Cột trái: Các kiểu chơi -->
+
+      <!-- Các kiểu chơi -->
       <section class="home-card menu-card">
+
         <button type="button" class="mode-btn" data-mode="pvp">
           <span class="mode-left">
             <svg class="mode-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
             </svg>
+
             <span class="mode-label">Chơi với một người bạn</span>
           </span>
+
           <span class="mode-gear" title="Thiết lập tên & tùy chọn">⚙</span>
+        </button>
+
+        <!-- Chơi online -->
+        <button type="button" id="btn-open-online" class="online-entry-btn">
+          <svg class="mode-icon" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
+          </svg>
+
+          <span class="online-entry-text">
+            <span class="mode-label">Chơi online với bạn bè</span>
+            <span class="online-entry-description">Tạo phòng hoặc nhập mã phòng</span>
+          </span>
         </button>
 
         <button type="button" class="mode-btn" data-mode="pve">
@@ -45,8 +237,10 @@
             <svg class="mode-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h1a7 7 0 0 1 7 7h1a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-1v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1H2a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1h1a7 7 0 0 1 7-7h1V5.73c-.6-.34-1-.99-1-1.73a2 2 0 0 1 2-2M7.5 13A2.5 2.5 0 0 0 5 15.5 2.5 2.5 0 0 0 7.5 18a2.5 2.5 0 0 0 2.5-2.5A2.5 2.5 0 0 0 7.5 13m9 0a2.5 2.5 0 0 0-2.5 2.5 2.5 2.5 0 0 0 2.5 2.5 2.5 2.5 0 0 0 2.5-2.5 2.5 2.5 0 0 0-2.5-2.5Z"/>
             </svg>
+
             <span class="mode-label">Chơi với robot</span>
           </span>
+
           <span class="mode-gear" title="Chọn độ khó 1-10 & nhập tên">⚙</span>
         </button>
 
@@ -55,18 +249,21 @@
             <svg class="mode-icon" viewBox="0 0 24 24" fill="currentColor">
               <path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/>
             </svg>
+
             <span class="mode-label">Tạo giải đấu</span>
           </span>
+
           <span class="mode-gear" title="Tạo danh sách người chơi giải đấu">⚙</span>
         </button>
 
-        <!-- Nút tiếp tục giải đấu nếu đang có giải đấu dở dang -->
+        <!-- Tiếp tục giải đấu -->
         <button type="button" id="btn-resume-tournament" class="resume-tournament-btn hidden">
           🏆 Tiếp tục giải đấu đang diễn ra
         </button>
+
       </section>
 
-      <!-- Cột phải: Tiến trình trò chơi (10 cấp độ) -->
+      <!-- Tiến trình trò chơi -->
       <section class="home-card progress-card">
         <div class="progress-header">
           <h2>Tiến trình trò chơi</h2>
@@ -88,10 +285,11 @@
           <span class="stat-help" title="Chỉ tính các trận Chơi với robot: Thắng / Thua / Hòa (Thắng 3 trận tăng 1 cấp, tối đa cấp 10)">?</span>
         </div>
       </section>
+
     </main>
   </div>
 
-  <!-- Modal nhập tên người chơi cho từng chế độ -->
+  <!-- Modal thiết lập các chế độ chơi cũ -->
   <div id="setup-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="modal-box">
       <div class="modal-header">
@@ -100,16 +298,19 @@
       </div>
 
       <form id="setup-form" class="modal-body">
-        <!-- Form Chơi với 1 người bạn -->
+
+        <!-- Chơi với một người bạn -->
         <div id="form-pvp" class="mode-fields hidden">
           <div class="field-group">
             <label for="pvp-player-x">Tên người chơi A:</label>
             <input type="text" id="pvp-player-x" maxlength="20" placeholder="Ví dụ: Tín" required />
           </div>
+
           <div class="field-group">
             <label for="pvp-player-o">Tên người chơi B:</label>
             <input type="text" id="pvp-player-o" maxlength="20" placeholder="Ví dụ: Nhi" required />
           </div>
+
           <div class="field-group">
             <label for="pvp-side">Chọn quân cờ (quân <strong class="txt-x">X</strong> đi trước):</label>
             <select id="pvp-side">
@@ -119,12 +320,13 @@
           </div>
         </div>
 
-        <!-- Form Chơi với Robot (10 cấp độ khó) -->
+        <!-- Chơi với Robot -->
         <div id="form-pve" class="mode-fields hidden">
           <div class="field-group">
             <label for="pve-player-name">Tên của bạn:</label>
             <input type="text" id="pve-player-name" maxlength="20" placeholder="Ví dụ: Tín" required />
           </div>
+
           <div class="field-group">
             <label for="pve-difficulty">Độ khó Robot 1 – 10:</label>
             <select id="pve-difficulty">
@@ -140,6 +342,7 @@
               <option value="10">Độ khó 10 - Đại kiện tướng</option>
             </select>
           </div>
+
           <div class="field-group">
             <label for="pve-side">Quân cờ của bạn (quân <strong class="txt-x">X</strong> đi trước):</label>
             <select id="pve-side">
@@ -150,7 +353,7 @@
           </div>
         </div>
 
-        <!-- Form Tạo giải đấu -->
+        <!-- Tạo giải đấu -->
         <div id="form-tournament" class="mode-fields hidden">
           <div class="field-group">
             <label for="tour-name">Tên giải đấu:</label>
@@ -170,6 +373,7 @@
               <label>Danh sách người chơi (3 – 8 người):</label>
               <button type="button" id="btn-add-player" class="btn-small">+ Thêm người</button>
             </div>
+
             <div id="tour-players-list" class="tour-players-list"></div>
           </div>
         </div>
@@ -182,8 +386,156 @@
     </div>
   </div>
 
+  <!-- Modal chơi online -->
+  <div id="online-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="online-modal-title">
+    <div class="modal-box online-modal-box">
+
+      <div class="modal-header">
+        <h3 id="online-modal-title">Chơi online</h3>
+        <button type="button" id="btn-close-online-modal" class="modal-close" aria-label="Đóng">×</button>
+      </div>
+
+      <div class="modal-body">
+
+        <!-- Lựa chọn tạo hoặc tham gia phòng -->
+        <div id="online-menu-panel">
+          <p class="online-intro">Chơi Caro 20×20 cùng một người bạn trên hai thiết bị khác nhau.</p>
+
+          <div class="online-choice-grid">
+            <button type="button" id="btn-show-create-room" class="online-choice-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 8v8M8 12h8"></path>
+              </svg>
+              <strong>Tạo phòng</strong>
+              <small>Tạo phòng mới và nhận mã để gửi cho bạn bè.</small>
+            </button>
+
+            <button type="button" id="btn-show-join-room" class="online-choice-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M10 17l5-5-5-5"></path>
+                <path d="M15 12H3"></path>
+                <path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"></path>
+              </svg>
+              <strong>Tham gia phòng</strong>
+              <small>Nhập mã phòng mà bạn bè đã chia sẻ.</small>
+            </button>
+          </div>
+
+          <p class="online-note">
+            Hiện tại đã triển khai chức năng tạo phòng.
+            Chức năng tham gia phòng sẽ được bổ sung ở bước tiếp theo.
+          </p>
+        </div>
+
+        <!-- Nhập tên người tạo phòng -->
+        <section id="online-create-panel" class="mode-fields hidden">
+          <p class="online-panel-description">
+            Nhập tên hiển thị. Hệ thống sẽ tạo mã phòng gồm 6 ký tự để bạn gửi cho đối thủ.
+          </p>
+
+          <div class="field-group">
+            <label for="online-host-name">Tên hiển thị:</label>
+            <input
+              type="text"
+              id="online-host-name"
+              maxlength="20"
+              placeholder="Ví dụ: Tín"
+              autocomplete="nickname"
+            />
+          </div>
+
+          <p class="online-note">
+            Bạn sẽ được gán quân X. Phòng sẽ ở trạng thái chờ người chơi thứ hai.
+          </p>
+        </section>
+
+        <!-- Giao diện tham gia phòng (chưa kích hoạt) -->
+        <section id="online-join-panel" class="mode-fields hidden">
+          <p class="online-panel-description">
+            Chức năng tham gia bằng mã phòng chưa được triển khai.
+            Bạn có thể quay lại sau khi hoàn tất bước tạo phòng.
+          </p>
+
+          <div class="field-group">
+            <label for="online-guest-name">Tên hiển thị:</label>
+            <input
+              type="text"
+              id="online-guest-name"
+              maxlength="20"
+              placeholder="Ví dụ: Nhi"
+              autocomplete="nickname"
+            />
+          </div>
+
+          <div class="field-group">
+            <label for="online-room-id">Mã phòng:</label>
+            <input
+              type="text"
+              id="online-room-id"
+              class="online-room-code"
+              maxlength="6"
+              minlength="6"
+              placeholder="Ví dụ: AB7K92"
+              autocomplete="off"
+              spellcheck="false"
+            />
+          </div>
+        </section>
+
+        <!-- Kết quả sau khi tạo phòng -->
+        <section id="online-room-result" class="hidden">
+          <p class="online-panel-description">
+            Phòng đã được lưu trên Firebase. Hãy gửi mã này cho người chơi thứ hai.
+          </p>
+
+          <div class="online-result-code">
+            <span class="online-result-code-label">MÃ PHÒNG</span>
+            <strong id="online-room-code-output">------</strong>
+          </div>
+
+          <p class="online-panel-description">
+            Người tạo phòng:
+            <strong id="online-result-host-name"></strong>
+            · Quân X
+          </p>
+
+          <p class="online-note">
+            Trạng thái: Đang chờ người chơi thứ hai. Trận đấu chưa bắt đầu.
+          </p>
+
+          <button type="button" id="btn-copy-room-code" class="btn btn-secondary">
+            Sao chép mã phòng
+          </button>
+        </section>
+
+        <p id="online-feedback" class="online-feedback" role="status" aria-live="polite"></p>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-back-online" class="btn btn-secondary hidden">
+            Quay lại
+          </button>
+
+          <button type="button" id="btn-close-online-footer" class="btn btn-secondary">
+            Đóng
+          </button>
+
+          <button type="button" id="btn-online-action" class="btn btn-teal hidden" disabled>
+            Tạo phòng
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Các module hiện tại -->
   <script src="js/config.js?v=4"></script>
   <script src="js/storage.js?v=4"></script>
   <script src="js/home.js?v=4"></script>
+
+  <!-- Module Firebase và quản lý phòng online -->
+  <script type="module" src="js/online.js"></script>
+
 </body>
 </html>

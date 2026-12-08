@@ -1,3 +1,4 @@
+
 (function () {
   const { Config, Storage } = window.CaroApp;
 
@@ -190,7 +191,7 @@
     } else if (selectedMode === "pve") {
       const pName = document.getElementById("pve-player-name").value.trim() || "Tín";
       const diff = Storage.normalizeDifficulty(document.getElementById("pve-difficulty").value);
-      const side = document.getElementById("pve-side").value; // random | X | O
+      const side = document.getElementById("pve-side").value;
       const robotName = `Robot (Cấp ${diff})`;
       const humanIsO = side === "O";
       Storage.saveSession({
